@@ -1,10 +1,8 @@
 import { Metadata } from "next";
-import { TProduct } from "../../../types";
 import ProductElement from "../../../components/ProductElement";
 
 type TProductProps = {
   params: Promise<{ id: string }>;
-  product: TProduct;
 };
 
 export const metadata: Metadata = {

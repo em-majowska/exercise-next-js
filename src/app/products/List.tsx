@@ -4,15 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TProduct } from "../../types";
 
-interface ApiError {
-  message: string;
-  status?: number;
-}
-
 const List = () => {
-  const [error, setError] = useState<ApiError | null>(null);
-
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [data, setData] = useState<TProduct[] | null>(null);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -21,21 +17,21 @@ const List = () => {
         setData(data.products);
       } catch (error) {
         if (axios.isAxiosError(error)) {
-          setError({
-            message: error.message,
-            status: error.response?.status,
-          });
+          setError(error.message);
         } else if (error instanceof Error) {
-          setError({ message: error.message });
+          setError(error.message);
         } else {
-          setError({ message: "An unexpected error occurred." });
+          setError("An unexpected error occurred.");
         }
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchData();
   }, []);
 
-  if (error) return <p>{error.message}</p>;
+  if (isLoading) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
   if (data)
     return (
       <div>

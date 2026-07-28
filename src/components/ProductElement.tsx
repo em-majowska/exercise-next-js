@@ -12,27 +12,46 @@ type Props = {
 
 const ProductElement = ({ id }: Props) => {
   const [product, setProduct] = useState<TProduct | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
   useEffect(() => {
     const fetchProduct = async () => {
-      const { data } = await axios.get(`https://dummyjson.com/products/${id}`);
-      setProduct(data);
+      try {
+        const { data } = await axios.get<TProduct>(
+          `https://dummyjson.com/products/${id}`,
+        );
+        setProduct(data);
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          setError(error.message);
+        } else if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("An unexpected error occurred.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
     };
 
     fetchProduct();
   }, [id]);
 
+  if (isLoading) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
   if (product)
     return (
       <>
         <Image
           src={product.thumbnail}
-          alt="Product image"
+          alt={product.title}
           width={200}
           height={150}
-          className="w-l h-auto"
+          className="h-auto"
         />
-        <p>{product.title}</p>
-        <p>{product.price}</p>
+        <p>Name : {product.title}</p>
+        <p>Price : {product.price}</p>
         <Button product={product} />
       </>
     );

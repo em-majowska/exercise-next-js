@@ -1,5 +1,3 @@
-"use client";
-
 import { TProduct } from "@/types";
 import { createContext, Dispatch } from "react";
 
